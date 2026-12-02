@@ -3,12 +3,14 @@ package builds
 import jetbrains.buildServer.configs.kotlin.Project
 import jetbrains.buildServer.configs.kotlin.sequential
 import jetbrains.buildServer.configs.kotlin.toId
+import jetbrains.buildServer.configs.kotlin.triggers.schedule
 import jetbrains.buildServer.configs.kotlin.triggers.vcs
 
 class Build(
     name: String,
     branchFilter: String,
     forPullRequests: Boolean,
+    forNightly: Boolean = false,
     triggerRules: String? = null
 ) :
     Project({
@@ -18,7 +20,9 @@ class Build(
       val complete = Empty("${name}-complete", "complete")
 
       val bts = sequential {
-        if (forPullRequests) {
+        if (forNightly) {
+          dependentBuildType(SemgrepCheck("${name}-semgrep-check", "semgrep check"))
+        } else if (forPullRequests) {
           parallel {
             dependentBuildType(SemgrepCheck("${name}-semgrep-check", "semgrep check"))
             dependentBuildType(
@@ -40,7 +44,8 @@ class Build(
         }
 
         dependentBuildType(complete)
-        if (!forPullRequests) dependentBuildType(Release("${name}-release", "release"))
+        if (!forPullRequests && !forNightly)
+            dependentBuildType(Release("${name}-release", "release"))
       }
 
       bts.buildTypes().forEach {
@@ -56,9 +61,25 @@ class Build(
       }
 
       complete.triggers {
-        vcs {
-          this.branchFilter = branchFilter
-          this.triggerRules = triggerRules
+        if (forNightly) {
+          vcs { enabled = false }
+
+          schedule {
+            this.branchFilter = branchFilter
+            schedulingPolicy = daily {
+              hour = 7
+              minute = 0
+            }
+            triggerBuild = always()
+            withPendingChangesOnly = false
+            enforceCleanCheckout = true
+            enforceCleanCheckoutForDependencies = true
+          }
+        } else {
+          vcs {
+            this.branchFilter = branchFilter
+            this.triggerRules = triggerRules
+          }
         }
       }
     })

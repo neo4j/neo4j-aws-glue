@@ -1,5 +1,4 @@
 import builds.Build
-import builds.NightlyBuild
 import jetbrains.buildServer.configs.kotlin.project
 import jetbrains.buildServer.configs.kotlin.version
 
@@ -36,5 +35,15 @@ project {
                 """
                   .trimIndent(),
           forPullRequests = true))
-  subProject(NightlyBuild("nightly"))
+  subProject(
+      Build(
+          name = "nightly",
+          branchFilter =
+              """
+                +:main
+                +:refs/heads/main
+              """
+                  .trimIndent(),
+          forPullRequests = false,
+          forNightly = true))
 }
