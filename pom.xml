@@ -30,6 +30,7 @@
     </developers>
     <properties>
         <build-resources.version>2026.07.1</build-resources.version>
+        <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
         <junit.version>6.1.3</junit.version>
         <license-maven-plugin.version>5.1.2</license-maven-plugin.version>
         <license.id>neo4j_apache_v2</license.id>
@@ -267,6 +268,28 @@
                                 </filter>
                             </filters>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>${cyclonedx-maven-plugin.version}</version>
+                <configuration>
+                    <schemaVersion>1.6</schemaVersion>
+                    <outputFormat>json</outputFormat>
+                    <outputName>neo4j-aws-glue-${project.version}-sbom-cyclonedx</outputName>
+                    <skipAttach>true</skipAttach>
+                    <includeTestScope>false</includeTestScope>
+                    <includeProvidedScope>false</includeProvidedScope>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-sbom</id>
+                        <goals>
+                            <goal>makeBom</goal>
+                        </goals>
+                        <phase>package</phase>
                     </execution>
                 </executions>
             </plugin>
