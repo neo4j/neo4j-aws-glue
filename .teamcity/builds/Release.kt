@@ -50,6 +50,8 @@ class Release(id: String, name: String) :
               """
                 +:target/neo4j-aws-glue*jar
                 +:target/neo4j-aws-glue*.sha256
+                +:target/neo4j-aws-glue*-sbom-cyclonedx.json
+                +:target/neo4j-aws-glue*-sbom-cyclonedx.json.sha256
                 """
                   .trimIndent()
 
