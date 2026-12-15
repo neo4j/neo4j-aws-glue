@@ -12,6 +12,5 @@ As this, it depends on the Neo4j JDBC driver and can benefit from all improvemen
 Everything that is doable with the JDBC driver, can also be done within Glue as long as the environment allows it. 
 The complete documentation of the Neo4j JDBC driver can be found here https://neo4j.com/docs/jdbc-manual/current/
 
-
 ## Documentation
 https://neo4j.com/docs/neo4j-aws-glue
