@@ -94,6 +94,8 @@ fun BuildSteps.sha256(name: String): ScriptBuildStep {
             #!/bin/bash -eu
             FILE_NAME=$(ls target/neo4j-aws-glue*jar)
             sha256sum ${'$'}FILE_NAME | awk -F' ' '{print $1}' > ${'$'}FILE_NAME.sha256
+            SBOM_FILE=$(ls target/neo4j-aws-glue*-sbom-cyclonedx.json)
+            sha256sum ${'$'}SBOM_FILE | awk -F' ' '{print $1}' > ${'$'}SBOM_FILE.sha256
             """
             .trimIndent()
   }
